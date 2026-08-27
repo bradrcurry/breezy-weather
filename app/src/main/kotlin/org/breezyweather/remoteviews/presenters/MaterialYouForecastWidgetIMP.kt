@@ -38,6 +38,9 @@ import org.breezyweather.domain.weather.model.getShortDescription
 import org.breezyweather.domain.weather.model.getWeek
 import org.breezyweather.domain.weather.model.isToday
 import org.breezyweather.remoteviews.Widgets
+import org.breezyweather.remoteviews.common.WidgetSize
+import org.breezyweather.remoteviews.common.WidgetSizeUtils
+import org.breezyweather.remoteviews.common.WidgetTierSelector
 import org.breezyweather.ui.theme.resource.ResourceHelper
 import org.breezyweather.ui.theme.resource.ResourcesProviderFactory
 import org.breezyweather.unit.formatting.UnitWidth
@@ -53,74 +56,24 @@ class MaterialYouForecastWidgetIMP : AbstractRemoteViewsPresenter() {
         }
 
         fun updateWidgetView(context: Context, location: Location?) {
-            AppWidgetManager.getInstance(context).updateAppWidget(
-                ComponentName(context, WidgetMaterialYouForecastProvider::class.java),
-                buildWeatherWidget(context, location)
-            )
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val density = context.resources.displayMetrics.density
+            appWidgetManager.getAppWidgetIds(
+                ComponentName(context, WidgetMaterialYouForecastProvider::class.java)
+            ).forEach { widgetId ->
+                val views = WidgetSizeUtils.initializeRemoteViews(
+                    appWidgetManager,
+                    widgetId
+                ) { widgetSize: WidgetSize ->
+                    val widthDp = widgetSize.widthPx / density
+                    val heightDp = widgetSize.heightPx / density
+                    val tier = WidgetTierSelector.selectTier(widthDp, heightDp)
+                    buildRemoteViews(context, location, tier.layoutResId)
+                }
+                appWidgetManager.updateAppWidget(widgetId, views)
+            }
         }
     }
-}
-
-private fun buildWeatherWidget(
-    context: Context,
-    location: Location?,
-): RemoteViews = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-    RemoteViews(
-        mapOf(
-            SizeF(1.0f, 1.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_1x1
-            ),
-            SizeF(120.0f, 120.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_2x1
-            ),
-            SizeF(156.0f, 156.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_2x2
-            ),
-            SizeF(192.0f, 98.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_3x1
-            ),
-            SizeF(148.0f, 198.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_3x2
-            ),
-            SizeF(256.0f, 100.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_4x1
-            ),
-            SizeF(256.0f, 198.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_4x2
-            ),
-            SizeF(256.0f, 312.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_4x3
-            ),
-            SizeF(298.0f, 198.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_5x2
-            ),
-            SizeF(298.0f, 312.0f) to buildRemoteViews(
-                context,
-                location,
-                R.layout.widget_material_you_forecast_5x3
-            )
-        )
-    )
-} else {
-    buildRemoteViews(context, location, R.layout.widget_material_you_forecast_4x3)
 }
 
 private fun buildRemoteViews(

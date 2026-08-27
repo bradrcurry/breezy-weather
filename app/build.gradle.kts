@@ -43,8 +43,7 @@ configure<ApplicationExtension> {
 
     splits {
         abi {
-            isEnable = true
-            reset()
+            isEnable = false
             include(*supportedAbi.toTypedArray())
             isUniversalApk = true
         }
@@ -542,8 +541,9 @@ dependencies {
     // Allows reflection of the relative time class to pass Locale as parameter
     implementation(libs.restrictionBypass)
 
-    // debugImplementation because LeakCanary should only run in debug builds.
-    // debugImplementation(libs.leakcanary)
+    // test.
+    testImplementation(libs.bundles.test)
+    testRuntimeOnly(libs.junit.platform)
 }
 
 tasks {
